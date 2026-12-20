@@ -42,8 +42,9 @@ Las cifras, las decisiones con su porqué, las trampas y los errores que cometim
 
 ## Cómo correrlo
 
-**Requisitos:** ArcGIS Pro 3.x (su Python ya trae numpy, torch con CUDA, duckdb, geopandas, arcpy y arcgis),
-una GPU NVIDIA con 8 GB y unos 20 GB de disco. Sin Pro funciona todo menos los pasos que escriben a geodatabase
+**Requisitos:** ArcGIS Pro 3.x con las [bibliotecas de aprendizaje profundo](https://github.com/Esri/deep-learning-frameworks)
+instaladas (así su Python trae torch con CUDA, además de numpy, duckdb, geopandas, arcpy y arcgis), una GPU NVIDIA
+con 8 GB y unos 20 GB de disco. `scripts/00_verificar.py` dice qué falta. Sin Pro funciona todo menos los pasos que escriben a geodatabase
 y la lectura con `arcgis.ai`; para eso está `requirements.txt`.
 
 ```bash
