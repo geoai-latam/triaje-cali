@@ -5,7 +5,7 @@ Santiago de Cali y Buenaventura. Un día después, el IGAC voló la ciudad a 10 
 Este repositorio toma esa imagen y responde una pregunta práctica: **¿a qué manzanas y a qué edificios mando
 primero a alguien a mirar?**
 
-**[Abre el visor](demo/)**: la imagen de antes y la de después lado a lado, las celdas calientes y los recuadros
+**[Abre el visor](https://geoai-latam.github.io/triaje-cali/demo/)**: la imagen de antes y la de después lado a lado, las celdas calientes y los recuadros
 que el modelo marcó, y un recorrido para verificar uno por uno los de prioridad alta y descargar lo que marcaste.
 
 ![El visor: a la izquierda la imagen de 2022, a la derecha la del 11 de agosto, con un recuadro de prioridad alta sobre un edificio colapsado](docs/visor.png)
