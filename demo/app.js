@@ -4,7 +4,7 @@ const CIUDADES = {
   cali: {
     nombre: "Cali",
     antes: { url: IGAC + "/image/rest/services/orto/orto76001santiagodecali/ImageServer", bandas: null, rotulo: "antes · nov-2022" },
-    despues: { url: IGAC + "/image2/rest/services/orto/ortoCali/ImageServer", bandas: "0,1,2" },
+    despues: { url: IGAC + "/image2/rest/services/orto/ortoCali/ImageServer", bandas: "0,1,2", rotulo: "después · 11-ago-2026" },
     celdas: "datos/cali_celdas.geojson",
     recuadros: "datos/cali_recuadros.geojson",
     cifras: [
@@ -17,7 +17,7 @@ const CIUDADES = {
   buenaventura: {
     nombre: "Buenaventura",
     antes: { url: IGAC + "/image2/rest/services/orto/orto76109buenaventura/ImageServer", bandas: null, rotulo: "antes · nov-2023" },
-    despues: { url: IGAC + "/image2/rest/services/orto/ortoBuenaventura/ImageServer", bandas: "0,1,2" },
+    despues: { url: IGAC + "/image2/rest/services/orto/ortoBuenaventura/ImageServer", bandas: "0,1,2", rotulo: "después · 13-ago-2026" },
     celdas: "datos/buenaventura_celdas.geojson",
     recuadros: "datos/buenaventura_recuadros.geojson",
     cifras: [
@@ -173,6 +173,7 @@ async function ponerCiudad(c) {
   document.querySelectorAll(".ciudades button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.ciudad === c)));
   el("cifras").innerHTML = C.cifras.map(([n, t]) => "<div class=\"cifra\"><b>" + n + "</b><span>" + t + "</span></div>").join("");
   el("r-antes").textContent = C.antes.rotulo;
+  el("r-despues").textContent = C.despues.rotulo;
   const [celdas, recuadros] = await Promise.all([cargar(C.celdas), cargar(C.recuadros)]);
   lista = recuadros.features.filter((f) => f.properties.prioridad === "alta");
   pos = -1; pintarTarjeta();
