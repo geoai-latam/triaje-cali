@@ -1,0 +1,298 @@
+# =============================================================================
+# PARAMETROS FIJADOS ANTES DEL BARRIDO
+#
+# Regla: si un valor no se puede justificar sin mirar la respuesta, no entra.
+# Este archivo se congela antes de la Fase 3 y se le saca hash. Cualquier
+# cambio posterior invalida la corrida ciega.
+# =============================================================================
+
+proyecto:
+  nombre: triaje-cali
+  evento: "Sismo M 7.4 - 10 agosto 2026 - San Jose del Palmar, Choco"
+  ciudad: "Santiago de Cali"
+  divipola: "76001"
+
+# --- Area de interes: el solape completo, sin recortar --------------------
+aoi:
+  crs: 9377                     # MAGNA-SIRGAS 2018 / Origen Nacional
+  xmin: 4598601.6
+  ymin: 1921654.7
+  xmax: 4615834.2
+  ymax: 1946840.5
+  # 17,23 x 25,19 km = 434 km2  <- ENVOLVENTE, no la cobertura real
+
+  # El rectangulo es el bounding box de los mosaicos, no la huella de vuelo.
+  # Consultando el catalogo de cada ImageServer (category=1, returnGeometry):
+  #   pre  : 14 escenas, 584,9 km2
+  #   post :  1 escena,  226,0 km2   <- el vuelo de emergencia manda
+  # La interseccion con dato en AMBAS fechas es 226,0 km2, el 52 % del
+  # rectangulo. El resto sale negro. Verificado el 2026-09-05.
+  solape_real_km2: 226.0
+  solape_wkt: "data/raw/solape_real.wkt"
+  huellas_en_solape: 140652        # de 161.913 en el rectangulo
+
+# --- Compuerta 1: validacion de la extraccion (2026-09-05) ----------------
+# Muestra aleatoria, semilla 20260905, sobre las huellas finales:
+#   60 edificios, chip en ambas fechas -> 0 negros, 0 planos. El recorte al
+#   solape real funciona y la georreferenciacion cuadra: las huellas caen
+#   sobre techos en las dos fechas y ambas encuadran el mismo suelo.
+#   brillo medio 2022 = 127,1  ·  2026 = 92,9   (el vuelo nuevo es mas oscuro)
+#
+# NDVI mediano dentro de la huella, en 2026 (la fecha con infrarrojo):
+#   p50 = -0,057   ·  el grueso de las huellas SI tiene techo
+#   8,0 % con NDVI > 0,15  ->  sin techo en 2026  (~11.250 de 140.652)
+#   11 % entre huellas de menos de 6 m ; 7 % entre las de 6 m o mas
+#
+# NO SE FILTRAN. Una huella sin techo en 2026 es precisamente un candidato a
+# destruccion; excluirlas borraria la senal que se busca. El NDVI entra como
+# atributo que se arrastra, y en la Fase 2 se mide si discrimina.
+qa:
+  ndvi_umbral_vegetacion: 0.15
+  ndvi_es_filtro: false
+  semilla_muestra: 20260905
+
+# --- Fase 1.3: geometria solar -------------------------------------------
+# LA VIA AUTOMATICA FALLO Y SE ABANDONO. Dos detectores independientes dieron
+# azimuts que difieren 60 y 120 grados entre si, con dispersion de 19 a 24
+# grados y aceptacion del 23 %. Y ambos resultados son IMPOSIBLES: el 30 de
+# noviembre en Cali el azimut solo puede estar entre 112 y 248 grados.
+#
+# Hay una razon fisica, no de implementacion: el 11 de agosto el sol pasa a
+# 77,6 grados, casi cenital, y el azimut barre de 2 a 350 grados durante el
+# dia. Aunque la direccion de sombra se midiera perfecta, no acotaria la hora.
+# El metodo esta mal planteado para esa fecha.
+#
+# CAE TAMBIEN la altura por sombra (H = L*tan(elev)), que dependia de conocer
+# la elevacion. No hace falta: su proposito era calcular el desplazamiento por
+# relieve para estratificar, y la estratificacion YA esta medida directamente
+# por correlacion de fase (0,76 m / 2,52 m / incoherente).
+solar:
+  via_automatica: fallida
+  altura_por_sombra: descartada
+  # Lo que si se midio, y es lo que el plan necesitaba: la fraccion de sombra.
+  # Es una fraccion, no una direccion, y no requiere saber la hora.
+  # n=70 ventanas de 120 m, semilla 20260905:
+  sombra_2022_pct: 19.8
+  sombra_2026_pct: 8.4
+  sombra_union_pct: 26.3        # lo que hay que enmascarar
+  sombra_interseccion_pct: 1.8  # coincidencia de solo el 21 %
+  # Costo real del enmascaramiento: 1,33x, no 2x como estimaba la teoria.
+  # 2026 tiene menos de la mitad de sombra porque volo con el sol casi
+  # cenital -- lo que ademas es una restriccion indirecta sobre su hora,
+  # mas fiable que el intento por azimut.
+  factor_costo: 1.33
+
+# --- Fase 1.4: extraccion completada (2026-09-05) ------------------------
+# 812 bloques descargados, 7,9 GB, 87 min. Los chips NO se materializan: se
+# cortan de los bloques cuando hacen falta (chips.py), lo que permite probar
+# variantes de resolucion en la Fase 2 sin volver a descargar.
+extraccion_estado:
+  bloques: 812                   # 406 por fecha, solo los que tienen edificios
+  gb: 7.9
+  con_par_ambas_fechas: 140292   # 91,9 % de las 152.694
+  perdidas_en_costuras: 12402    # 8,1 %
+  # Las perdidas son huellas a menos de medio chip del borde de un bloque.
+  # Los bloques teselan sin solape, asi que esos edificios quedan cortados por
+  # los dos lados. SE ACEPTA: la perdida sigue una rejilla regular de costuras,
+  # luego es arbitraria respecto al dano y no sesga el resultado. Recuperarla
+  # exigiria una segunda rejilla desplazada -- 87 min y 8 GB mas -- y con un
+  # techo de 1 en 130 no cambia ninguna conclusion.
+  control_con_par: 3724          # de 4.147 en Aguablanca (90 %)
+  barrido: 280584                # inferencias, ~25 min a 190 img/s
+
+# --- Fase 2.2: COMPUERTA 2, resultados (2026-09-06) ----------------------
+# La verdad se abrio SOLO PARA MEDIR. No se ajusto ningun parametro con esto.
+#
+# Sonda lineal con validacion cruzada 5x sobre 20 destruidos y 4.000 de fondo
+# -- que es el metodo que usa HASTE, no una distancia a centroide:
+#
+#   representacion        AUC     recall@1%
+#   post-only (2026)      0.855      30 %   (6/20)   <- el detector
+#   diferencia post-pre   0.858      30 %   (6/20)
+#   concatenado           0.885      25 %
+#   pre-only (2022)       0.809       5 %   (1/20)
+#   coseno bitemporal     0.410       --            <- Via B, peor que el azar
+#
+# LA METRICA DECIDE LA CONCLUSION. Por AUC el pre-only parece casi tan bueno
+# como el post-only (0.809 vs 0.855), lo que llevo a concluir erroneamente que
+# casi todo era vulnerabilidad y no dano. Por recall@1% el pre-only se derrumba
+# a 5 % mientras el post-only saca 30 %: la imagen previa ordena bien en
+# promedio pero casi nunca pone un destruido arriba del todo. El AUC integra
+# sobre todos los umbrales; el triaje solo vive en la punta del ranking.
+#
+# Con 20 positivos el margen del 30 % es de unos +-20 puntos. Es senal real,
+# no es un metodo maduro, y la muestra no da para mas precision.
+compuerta2:
+  fecha: "2026-09-06"
+  positivos: 20
+  fondo: 4000
+  detector: post-only
+  auc: 0.855
+  recall_1pct: 0.30
+  via_b_auc: 0.410
+  # Diagnostico previo: los chips SI contienen el dano -- escombros, esqueletos
+  # estructurales, techos desaparecidos, verificado en hoja de contactos. El
+  # localizador funciona; lo que fallaba era como se preguntaba al modelo.
+
+# PENDIENTE DE DECISION HUMANA
+# La mediana de distancia entre punto de verdad y huella mas cercana es 17,5 m,
+# y el radio congelado es 18,1 m: captura justo la mitad de los destruidos.
+# A 30 m serian 29 de 39; a 50 m, los 39. La verdad marca DIRECCIONES, no
+# centros de cubierta, y el radio se derivo de la geometria del chip asumiendo
+# lo contrario. No se toca sin decision explicita: cambiarlo para mejorar el
+# resultado seria ajustar el metodo a la respuesta.
+radio_pendiente_revision: true
+
+# Zona de control: buena alineacion, sin dano reportado.
+# De su distribucion sale el corte del ranking. NUNCA de la respuesta.
+control:
+  nombre: Aguablanca
+  lat: 3.4230
+  lon: -76.4820
+  lado_m: 2000
+
+# --- Fuentes -------------------------------------------------------------
+ortos:
+  post:
+    url: "https://mapas2.igac.gov.co/image2/rest/services/orto/ortoCali/ImageServer"
+    escena: "Orto10_Cali_11082026"
+    fecha: "2026-08-11"
+    gsd_m: 0.10
+    bandas: 4                   # RGB + NIR (banda 4 confirmada por falso color)
+    productor: "IGAC - vuelo de emergencia"
+    max_w: 15000                # tope por peticion
+    max_h: 4100
+  pre:
+    url: "https://mapas2.igac.gov.co/image/rest/services/orto/orto76001santiagodecali/ImageServer"
+    escena: "Orto10_76001_20221130"
+    fecha: "2022-11-30"
+    gsd_m: 0.10
+    bandas: 3                   # RGB
+    productor: "Alcaldia de Cali"
+    max_w: 20000                # sin tope practico; se limita por prudencia
+    max_h: 20000
+
+huellas:
+  # UNION de dos extractores independientes, ambos anteriores al sismo.
+  # Medido en el solape: el 15 % de las huellas de Microsoft no tienen ninguna
+  # de Overture a menos de 10 m -> 12.042 edificios que Overture no ve.
+  # Y esas 12.042 tienen ancho mediano de 25,3 m contra 9,7 m de Overture: el
+  # hueco esta sesgado hacia edificios GRANDES en zonas sin mapeo comunitario.
+  # Cuesta 2 min mas de GPU y cierra un punto ciego que no dejaria rastro.
+  fuente: union
+  archivo: "data/raw/huellas_union.parquet"
+  total: 152694                  # overture 140.652 + microsoft 12.042
+  microsoft_release: "2026-02-03"
+  microsoft_quadkey: "032232033"
+
+  # Calidad medida, no supuesta (n=120, semilla 20260905):
+  #   34 % de los poligonos encierran UN techo; 38 % cruzan varias cubiertas.
+  #   El caracter depende del tejido, no del proveedor: donde las casas son
+  #   exentas ambas trazan bien; en hilera densa ambas dan forma de manzana.
+  # POR ESO la huella se usa como LOCALIZADOR del chip, nunca como mascara.
+  # Consecuencia a declarar: la unidad de analisis es la vecindad de un
+  # centroide, no un edificio. En tejido denso es un pedazo de manzana.
+  # Encaja con la referencia, que son predios con direccion y no cubiertas.
+  poligonos_un_techo_pct: 34
+  usar_como_mascara: false
+
+  fuente_base: overture
+  # ANTERIOR al sismo del 10-ago. La version 2026-08-19.0 tiene 258 edificios
+  # mas en la zona danada y podria estar codificando la respuesta.
+  release: "2026-07-22.0"
+  s3: "s3://overturemaps-us-west-2/release/{release}/theme=buildings/type=building/*"
+
+verdad:
+  url: "https://sigi.igac.gov.co/geografia/rest/services/otros/puntosafectacioncali_emergenciachoco_copernicus/MapServer"
+  sellado: "data/SELLADO"
+  # NO SE ABRE hasta la Fase 5. Solo la Fase 1 la consulta, y solo para medir.
+  contaminados:                 # vistos durante la exploracion; fuera de la metrica
+    - coper_a
+    - coper_b
+    - huv
+    - imbanaco
+    - mantis
+    - twintowers
+    - cantabria
+    - limonar
+  limpios_destruidos: 31        # de 39
+  limpios_afectados: 243
+
+wayback:
+  config: "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json"
+  epoca_intermedia: "2024"      # si el edificio ya no estaba, no es el sismo
+  zoom_max: 18                  # techo honesto sobre esta zona
+
+# --- Modelo --------------------------------------------------------------
+modelo:
+  arquitectura: dinov3_vitl16
+  pesos: "dinov3_vitl16_pretrain_sat493m-eadcf0ff.pth"
+  corpus: SAT-493M              # entrenado a 0,6 m; nuestro dato es 10 cm
+  dim: 1024
+  patch: 16
+  entrada_px: 256               # del .emd de Esri, NO 224
+  # untie_global_and_local_cls_norm lo deriva el propio wrapper de Meta
+  # del hash en el nombre del .pth; no se pasa como argumento.
+  # Constantes de Esri, hardcodeadas en su DINOv3.py. NO son las de ImageNet.
+  mean: [0.430, 0.411, 0.296]
+  std:  [0.213, 0.156, 0.143]
+  # DECIDIDO POR MEDICION en la prueba de humo (2.1), n=300, semilla 20260905.
+  # Criterio fijado antes de ver los numeros: gana la variante cuyos vectores
+  # separen mejor 2022 de 2026 sobre los mismos edificios -- senal que existe
+  # con certeza y que no gasta la verdad de referencia.
+  #    cls  + nativa 10 cm      separacion 1.78   <- GANA
+  #    cls  + remuestreo 0,6 m             1.19
+  #    mean + nativa                       1.14
+  #    mean + remuestreo                   1.03
+  # El CLS gana claro, lo que CONTRADICE a AnyLoc (el vector global perdia 22
+  # puntos frente a densos) -- pero aquello era recuperacion de lugares con
+  # otro modelo. Y la resolucion nativa gana al remuestreo: estar seis veces
+  # por debajo del dominio de entrenamiento AYUDA.
+  pooling: cls
+  batch: 128
+  precision: fp16
+  dlpk_item: "fbb8448003dc43aa8b69b46776606dd6"
+
+# --- Ejecucion -----------------------------------------------------------
+extraccion:
+  bloque_w_m: 1500              # 15000 px a 10 cm, tope del servicio post
+  bloque_h_m: 410               # 4100 px
+  chip_px: 256                  # 25,6 m de lado a resolucion nativa
+  formato: jpg
+  reintentos: 3
+  timeout_s: 120
+
+# --- Salida --------------------------------------------------------------
+salida:
+  campo_blob: Embedding         # nombre obligatorio para Merge y Find Similar
+  dtype: "<f4"                  # float32 little-endian, contiguo, sin cabecera
+  gdb: "outputs/triaje.gdb"     # file GDB; shapefile y GeoPackage no sirven
+
+llm:
+  # NUNCA escala EMS-98 de cinco grados: dos equipos profesionales fusionaron
+  # los grados intermedios con "sin dano" por no poder establecerlos desde imagen.
+  categorias: [colapso, colapso_parcial, escombros, sin_cambio_visible]
+  top_n: 200
+  cooldown_429_s: 60
+  max_reintentos_429: 10
+  concurrencia: 3               # baja a 2 sobre 100 peticiones, a 1 sobre 250
+
+# --- Metrica -------------------------------------------------------------
+# Separacion medida entre fechas: 1.78. El mismo edificio en 2022 y 2026 queda
+# casi al doble de distancia que dos edificios distintos de la misma fecha. La
+# distancia coseno esta dominada por la diferencia de vuelo -- camara, estacion,
+# iluminacion -- y no por lo que paso en el suelo. Es lo que predecia la
+# literatura, ahora medido sobre el propio dato, y refuerza la arquitectura:
+# post-only como detector, bitemporal como experimento.
+separacion_entre_fechas: 1.78
+
+metrica:
+  # Un acierto es cuando el punto de verdad cae DENTRO del chip rankeado.
+  # El chip son 25,6 m de lado, luego el radio es su semidiagonal. Sale de la
+  # geometria, no de tantear -- fijado antes del barrido.
+  radio_acierto_m: 18.1
+  objetivo: exhaustividad_acumulada
+  clase: D4+                    # lo unico que la vista cenital resuelve
+  reportar_comision_y_omision_por_separado: true
+  # Expectativa honesta: omision, no comision.
+  # En Christchurch la fotointerpretacion VHR perdio el 64 % del dano.

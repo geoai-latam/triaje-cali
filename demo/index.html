@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triaje de daño tras el sismo del 10 de agosto de 2026 · Cali y Buenaventura</title>
+<meta name="description" content="Dónde mirar primero después de un sismo: celdas calientes y recuadros a verificar sobre las ortofotos del IGAC, antes y después.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=EB+Garamond:ital@1&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div class="app">
+  <aside class="hoja" aria-label="Panel del triaje">
+    <header class="cabecera">
+      <p class="kicker">sismo M 7,4 · 10-ago-2026 · ortofoto IGAC 10 cm</p>
+      <h1>Dónde mirar primero</h1>
+      <p class="lede">Un modelo lee cada techo de la imagen tomada un día después del sismo y señala los edificios y las manzanas donde vale la pena mandar a alguien. No reemplaza la inspección: le dice por dónde empezar.</p>
+      <div class="ciudades" role="tablist" aria-label="Ciudad">
+        <button role="tab" aria-selected="true" data-ciudad="cali"><span class="geo">Cali</span></button>
+        <button role="tab" aria-selected="false" data-ciudad="buenaventura"><span class="geo">Buenaventura</span></button>
+      </div>
+    </header>
+
+    <section class="cifras" aria-live="polite" id="cifras"></section>
+
+    <section class="leyenda" aria-label="Leyenda">
+      <h2>Qué hay en el mapa</h2>
+      <ul>
+        <li><span class="sw sw-celda"></span><div><b>Celda caliente</b> (250 m): hay más edificios con puntaje alto de lo que daría el azar (binomial, FDR 5 %).</div></li>
+        <li><span class="sw sw-alta"></span><div><b>Prioridad alta</b> (50 m): el modelo de lenguaje vio colapso o escombros con confianza alta.</div></li>
+        <li><span class="sw sw-media"></span><div><b>Prioridad media</b>: lo vio, con menos confianza.</div></li>
+      </ul>
+      <label class="interruptor"><input type="checkbox" id="ver-media" checked> Mostrar prioridad media</label>
+    </section>
+
+    <section class="recorrido" aria-label="Verificación">
+      <h2>Verifica la prioridad alta</h2>
+      <p class="apoyo">Recorre los recuadros uno por uno y di qué ves en la imagen de después. Lo que marques se queda en este navegador y lo puedes descargar.</p>
+      <div class="tarjeta" id="tarjeta">
+        <div class="tarjeta-cab"><span class="kicker" id="t-pos">—</span><span class="kicker" id="t-id"></span></div>
+        <p class="t-lectura" id="t-lectura">Pulsa «Empezar» para ir al primero.</p>
+        <p class="t-evidencia" id="t-evidencia"></p>
+        <div class="botones-verif" role="group" aria-label="Tu verificación">
+          <button data-v="si">Hay daño</button>
+          <button data-v="no">No hay daño</button>
+          <button data-v="nd">No se puede decidir</button>
+        </div>
+        <div class="nav">
+          <button id="ant" aria-label="Recuadro anterior">Anterior</button>
+          <button id="sig" class="primario">Empezar</button>
+        </div>
+      </div>
+      <p class="progreso" id="progreso"></p>
+      <button id="exportar" class="enlace">Descargar mis verificaciones (GeoJSON)</button>
+    </section>
+
+    <section class="limites">
+      <h2>Lo que no promete</h2>
+      <p>Cerca del 93 % del daño de un sismo así son grietas y muros fisurados que no se ven desde arriba. La imagen encuentra lo que se cayó: más o menos <span class="dato">1 de cada 120 a 170</span> edificios dañados. Ese es el techo físico, no un defecto del método.</p>
+      <p>La «prioridad alta» acierta en torno a la <span class="dato">mitad</span> de las veces en <span class="geo">Cali</span> (7 de 15 revisados). Por eso se verifica.</p>
+    </section>
+
+    <footer class="pie">
+      <p>Imágenes: <a href="https://www.igac.gov.co/">IGAC</a> (vuelo de emergencia del 11-ago-2026 y vuelo de 2022), servidas en vivo desde sus ImageServer; pueden tardar unos segundos. Huellas: Overture Maps y Microsoft Global ML Building Footprints (ODbL). Resultados: ODbL 1.0.</p>
+      <p>Código abierto (Apache-2.0) · <a href="https://github.com/geoai-latam/triaje-cali">el repositorio</a> · un proyecto de <a href="https://geoailatam.terrnova.com">GeoAI LATAM</a></p>
+    </footer>
+  </aside>
+
+  <main class="mapas" id="mapas" aria-label="Mapa antes y después">
+    <div id="mapa-antes" class="mapa"></div>
+    <div id="mapa-despues" class="mapa"></div>
+    <div class="rotulo rotulo-antes"><span class="kicker" id="r-antes">antes · 2022</span></div>
+    <div class="rotulo rotulo-despues"><span class="kicker">después · 11-ago-2026</span></div>
+    <div class="cortina" id="cortina" aria-hidden="true"><span class="asa"></span></div>
+    <input type="range" id="corte" class="corte" min="0" max="100" value="50" aria-label="Deslizar entre antes y después">
+  </main>
+</div>
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

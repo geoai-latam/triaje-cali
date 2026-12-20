@@ -1,0 +1,80 @@
+:root{
+  --paper:#e6e4d8; --paper-warm:#eeebdf; --paper-pale:#f4f2ea;
+  --forest:#1c3328; --forest-deep:#0d1f15; --emerald:#0f5636; --teal:#2f6e78;
+  --ochre:#c8941a; --ochre-deep:#8f5310; --sage-ink:#4a6640;
+  --alta:#ff5a36; --media:#ffd23f; --celda:#ffb000;
+  --ink85:rgba(28,51,40,.85); --ink70:rgba(28,51,40,.72); --filete:rgba(28,51,40,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--forest);font-family:"DM Sans",system-ui,sans-serif;font-size:15px;line-height:1.5}
+a{color:var(--teal);text-underline-offset:2px}
+a:hover{color:var(--forest-deep)}
+:focus-visible{outline:2px solid var(--forest-deep);outline-offset:2px;box-shadow:0 0 0 4px var(--paper-pale)}
+.app{display:grid;grid-template-columns:400px 1fr;height:100vh;height:100dvh}
+.hoja{overflow-y:auto;background:var(--paper-pale);border-right:1px solid var(--filete);padding:28px 28px 20px;display:flex;flex-direction:column;gap:26px}
+.kicker{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--ink70);font-variant-numeric:tabular-nums}
+h1{font-size:34px;line-height:1.05;margin:6px 0 10px;color:var(--forest-deep);font-weight:700;letter-spacing:-.01em}
+h2{font-size:15px;margin:0 0 10px;color:var(--forest-deep);font-weight:700}
+.lede{margin:0;color:var(--ink85);font-size:16px}
+.apoyo{margin:0 0 12px;color:var(--ink70);font-size:14px}
+.geo{font-family:"EB Garamond",serif;font-style:italic;font-size:1.08em}
+.dato{color:var(--emerald);font-weight:700;font-variant-numeric:tabular-nums}
+.ciudades{display:flex;gap:0;margin-top:18px;border:1px solid var(--forest);border-radius:2px;width:max-content}
+.ciudades button{font:inherit;background:transparent;border:0;padding:8px 16px;cursor:pointer;color:var(--forest)}
+.ciudades button[aria-selected="true"]{background:var(--forest);color:var(--paper-pale)}
+.cifras{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--forest);border-left:1px solid var(--filete)}
+.cifra{padding:12px 12px 14px;border-right:1px solid var(--filete);border-bottom:1px solid var(--filete);position:relative}
+.cifra b{display:block;font-size:28px;line-height:1.1;color:var(--forest-deep);font-variant-numeric:tabular-nums;font-weight:700}
+.cifra span{font-size:13px;color:var(--ink70)}
+.leyenda ul{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:10px}
+.leyenda li{display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:14px;color:var(--ink85)}
+.sw{width:22px;height:16px;margin-top:3px;border-radius:2px}
+.sw-celda{border:2px dashed var(--ochre-deep);background:rgba(255,176,0,.18)}
+.sw-alta{border:2px solid var(--alta);background:rgba(255,90,54,.22)}
+.sw-media{border:2px solid #c9a100;background:rgba(255,210,63,.25)}
+.interruptor{font-size:14px;color:var(--ink85);display:flex;gap:8px;align-items:center;cursor:pointer}
+.tarjeta{border:1px solid var(--forest);padding:14px;background:var(--paper-pale);position:relative}
+.tarjeta::before,.tarjeta::after{content:"";position:absolute;width:10px;height:10px;border-color:var(--forest-deep);border-style:solid}
+.tarjeta::before{top:-4px;left:-4px;border-width:2px 0 0 2px}
+.tarjeta::after{bottom:-4px;right:-4px;border-width:0 2px 2px 0}
+.tarjeta-cab{display:flex;justify-content:space-between;margin-bottom:6px}
+.t-lectura{margin:0 0 4px;font-weight:700;color:var(--forest-deep);font-size:17px}
+.t-evidencia{margin:0 0 12px;color:var(--ink70);font-size:13.5px;min-height:1.5em}
+.botones-verif{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px}
+button{font:inherit}
+.botones-verif button,.nav button{border:1px solid var(--forest);background:transparent;color:var(--forest);padding:8px 6px;border-radius:2px;cursor:pointer;font-size:13.5px;line-height:1.2}
+.botones-verif button:hover,.nav button:hover{background:var(--paper)}
+.botones-verif button[aria-pressed="true"]{background:var(--forest);color:var(--paper-pale)}
+.nav{display:flex;justify-content:space-between;gap:8px}
+.nav button{flex:1}
+.nav .primario{background:var(--emerald);border-color:var(--emerald);color:var(--paper-pale);font-weight:700}
+.nav .primario:hover{background:var(--forest-deep)}
+.progreso{font-size:13px;color:var(--ink70);margin:10px 0 4px;font-variant-numeric:tabular-nums}
+.enlace{background:none;border:0;padding:0;color:var(--teal);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-size:14px}
+.limites p{margin:0 0 8px;color:var(--ink85);font-size:14px}
+.pie{margin-top:auto;border-top:1px solid var(--filete);padding-top:12px}
+.pie p{margin:0 0 6px;font-size:12.5px;color:var(--ink70)}
+.mapas{position:relative;overflow:hidden;background:#2a2a26}
+.mapa{position:absolute;inset:0}
+#mapa-despues{clip-path:inset(0 0 0 var(--x,50%))}
+.cortina{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;margin-left:-1px;background:var(--paper-pale);pointer-events:none;box-shadow:0 0 0 1px rgba(13,31,21,.35)}
+.asa{position:absolute;top:50%;left:50%;width:34px;height:34px;transform:translate(-50%,-50%);background:var(--paper-pale);border:1px solid var(--forest-deep);border-radius:2px}
+.asa::before,.asa::after{content:"";position:absolute;top:50%;width:0;height:0;border:6px solid transparent;transform:translateY(-50%)}
+.asa::before{left:3px;border-right-color:var(--forest-deep)}
+.asa::after{right:3px;border-left-color:var(--forest-deep)}
+.corte{position:absolute;inset:auto 0 0 0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;z-index:3;pointer-events:none}
+.corte::-webkit-slider-thumb{pointer-events:auto;width:44px;height:100vh;cursor:ew-resize}
+.corte::-moz-range-thumb{pointer-events:auto;width:44px;height:100vh;cursor:ew-resize}
+.rotulo{position:absolute;top:12px;z-index:2;background:rgba(244,242,234,.92);padding:3px 8px;border-radius:2px;pointer-events:none}
+.rotulo .kicker{color:var(--forest-deep)}
+.rotulo-antes{left:12px}.rotulo-despues{right:12px}
+.maplibregl-popup-content{font-family:"DM Sans",sans-serif;border-radius:2px;background:var(--paper-pale);color:var(--forest);padding:10px 12px;max-width:260px}
+.maplibregl-popup-content b{color:var(--forest-deep)}
+.maplibregl-ctrl-attrib{font-size:11px}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr;grid-template-rows:56vh auto;height:auto}
+  .mapas{grid-row:1;height:56vh;position:sticky;top:0;z-index:5}
+  .hoja{grid-row:2;border-right:0;border-top:1px solid var(--filete);padding:20px 18px;overflow:visible}
+  h1{font-size:28px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

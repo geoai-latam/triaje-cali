@@ -1,0 +1,20 @@
+# Datos: se descargan, no se versionan
+data/raw/
+data/chips/
+data/vectors/
+data/chips_muestra/
+data/lectura/
+data/cuadricula/
+data/ciudades/
+data/SELLADO/
+outputs/
+*.parquet
+*.pth
+*.dlpk
+*.gdb/
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.tmp/
+*.log
