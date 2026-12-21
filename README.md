@@ -5,6 +5,8 @@ Santiago de Cali y Buenaventura. Un día después, el IGAC voló la ciudad a 10 
 Este repositorio toma esa imagen y responde una pregunta práctica: **¿a qué manzanas y a qué edificios mando
 primero a alguien a mirar?**
 
+**[Lee la historia](https://geoai-latam.github.io/triaje-cali/demo/historia.html)**: diez pasos sobre las ortofotos del IGAC, de los 140.292 techos al recuadro que una persona revisa, con lo que el método no ve.
+
 **[Abre el visor](https://geoai-latam.github.io/triaje-cali/demo/)**: la imagen de antes y la de después lado a lado, las celdas calientes y los recuadros
 que el modelo marcó, y un recorrido para verificar uno por uno los de prioridad alta y descargar lo que marcaste.
 

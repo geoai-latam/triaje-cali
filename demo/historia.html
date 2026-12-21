@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un día después del sismo: dónde mirar primero · Cali y Buenaventura</title>
+<meta name="description" content="La historia del triaje, paso a paso sobre las ortofotos del IGAC: de 140.292 techos a 46 recuadros que una persona revisa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=EB+Garamond:ital@1&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="historia.css">
+</head>
+<body class="historia">
+<div id="mapa" class="h-mapa" aria-label="Mapa de la historia"></div>
+<div class="h-rotulo"><span class="kicker" id="h-capa">—</span></div>
+
+<main class="h-pasos">
+  <section class="h-paso h-portada" data-paso="inicio">
+    <p class="kicker">sismo M 7,4 · 10-ago-2026 · ortofoto IGAC 10 cm</p>
+    <h1>Un día después del sismo: dónde mirar primero</h1>
+    <p class="lede">El 10 de agosto de 2026 un sismo de magnitud 7,4 con epicentro en <span class="geo">San José del Palmar</span> sacudió <span class="geo">Cali</span> y <span class="geo">Buenaventura</span>. Esta es la historia de cómo una imagen tomada al día siguiente se convierte en una lista corta de lugares a los que mandar a alguien.</p>
+    <p class="apoyo">Baja para seguirla. Las imágenes se piden en vivo a los servicios del IGAC y pueden tardar unos segundos.</p>
+  </section>
+
+  <section class="h-paso" data-paso="antes">
+    <p class="kicker">antes · nov-2022</p>
+    <h2>Así se veía <span class="geo">Cali</span></h2>
+    <p>Esta es la ortofoto que el IGAC tenía de la ciudad, de noviembre de 2022. Sirve de referencia: lo que cambió entre esta imagen y la siguiente es lo que hay que mirar.</p>
+  </section>
+
+  <section class="h-paso" data-paso="despues">
+    <p class="kicker">después · 11-ago-2026</p>
+    <h2>Un día después, el IGAC voló la ciudad</h2>
+    <p>A 10 cm por píxel: se distingue un techo de otro. Son <span class="dato">226 km²</span>. Nadie alcanza a mirarlos todos con cuidado en las horas que importan.</p>
+  </section>
+
+  <section class="h-paso" data-paso="techos">
+    <p class="kicker">140.292 edificios</p>
+    <h2>Un modelo lee cada techo</h2>
+    <p>Con las huellas de los edificios de Overture, un modelo de visión (DINOv3) mira cada techo en la imagen de después y le pone un puntaje: qué tanto se parece a un edificio caído. En <span class="geo">Cali</span> fueron <span class="dato">140.292</span>, en media hora de GPU.</p>
+  </section>
+
+  <section class="h-paso" data-paso="celdas">
+    <p class="kicker">91 celdas · 5,7 km²</p>
+    <h2>Donde se juntan los puntajes altos</h2>
+    <p>Un puntaje alto suelto puede ser sombra o una obra. Por eso la ciudad se parte en celdas de 250 m, y se marcan solo las que tienen más puntajes altos de los que daría el azar. Quedan <span class="dato">91 celdas</span>: de 226 km² a <span class="dato">5,7 km²</span>.</p>
+    <p class="h-ley"><span class="sw sw-celda"></span>celda caliente</p>
+  </section>
+
+  <section class="h-paso" data-paso="recuadros">
+    <p class="kicker">46 recuadros de prioridad alta</p>
+    <h2>Dentro de cada celda, de cerca</h2>
+    <p>Un modelo de lenguaje con visión revisa las celdas en recuadros de 50 m y dice qué ve: colapso, colapso parcial o escombros. En rojo, los que vio con confianza alta: <span class="dato">46</span> en toda la ciudad.</p>
+    <p class="h-ley"><span class="sw sw-alta"></span>prioridad alta <span class="sw sw-media"></span>prioridad media</p>
+  </section>
+
+  <section class="h-paso" data-paso="colapso">
+    <p class="kicker">recuadro 18423_7748_00 · colapso</p>
+    <h2>Uno de ellos</h2>
+    <p>Mueve la barra: a la izquierda 2022, a la derecha el día después.</p>
+    <label class="h-barra"><span>2022</span><input type="range" id="h-mezcla" min="0" max="100" value="100" aria-label="Mezcla entre la imagen de 2022 y la del día después"><span>11-ago</span></label>
+    <button class="h-boton" id="h-alternar" type="button">Alternar antes y después</button>
+    <p class="apoyo" id="h-lectura"></p>
+  </section>
+
+  <section class="h-paso" data-paso="mitad">
+    <p class="kicker">7 de 15 revisados</p>
+    <h2>Acierta más o menos la mitad</h2>
+    <p>De los recuadros de prioridad alta que revisamos en <span class="geo">Cali</span>, <span class="dato">7 de 15</span> tenían daño de verdad. Los otros eran techos en obra, sombras o lotes con escombro viejo. Por eso el triaje no decide: <b>dice por dónde empezar</b>, y una persona confirma.</p>
+  </section>
+
+  <section class="h-paso" data-paso="limite">
+    <p class="kicker">93-94 % del daño no se ve desde arriba</p>
+    <h2>Lo que la imagen no puede ver</h2>
+    <p>A la intensidad que vivió <span class="geo">Cali</span>, casi todo el daño son fisuras y muros agrietados por dentro. Desde arriba, un techo intacto puede tapar una casa inhabitable. La imagen encuentra más o menos <span class="dato">uno de cada 120 a 170</span> edificios dañados: los que se cayeron. Es la física del problema, no un defecto del método.</p>
+  </section>
+
+  <section class="h-paso" data-paso="buenaventura">
+    <p class="kicker">19.474 edificios · AUC 0,685</p>
+    <h2>¿Sirve en otra ciudad?</h2>
+    <p>En <span class="geo">Buenaventura</span> el mismo modelo, entrenado en <span class="geo">Cali</span> y sin una sola etiqueta local, ordena los techos mejor que el azar: entre el 1 % de puntaje más alto hay <span class="dato">7 veces</span> más destruidos de lo esperado. Marcó <span class="dato">242</span> recuadros de prioridad alta.</p>
+  </section>
+
+  <section class="h-paso h-cierre" data-paso="ayuda">
+    <p class="kicker">242 recuadros · acierto sin medir</p>
+    <h2>Ayúdanos a medirlo</h2>
+    <p>Nadie ha revisado todavía los recuadros de <span class="geo">Buenaventura</span>. En el visor los recorres uno por uno, dices si ves daño y descargas lo que marcaste. Con unas decenas de verificaciones sabremos qué tan buena es su prioridad alta.</p>
+    <p class="h-acciones"><a class="h-boton primario" href="index.html?ciudad=buenaventura">Verificar en el visor</a> <a href="https://github.com/geoai-latam/triaje-cali">Código y método</a></p>
+    <p class="apoyo">Imágenes: <a href="https://www.igac.gov.co/">IGAC</a>, servidas en vivo desde sus ImageServer. Huellas: Overture Maps y Microsoft (ODbL). Código Apache-2.0. Un proyecto de <a href="https://geoailatam.terrnova.com">GeoAI LATAM</a>.</p>
+  </section>
+</main>
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script src="historia.js"></script>
+</body>
+</html>
