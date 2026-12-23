@@ -1,0 +1,26 @@
+/* Scrollytelling: el mapa queda fijo y los pasos pasan por encima */
+body.historia{height:auto;overflow-x:hidden}
+.h-mapa{position:fixed;inset:0;z-index:0}
+.h-rotulo{position:fixed;top:14px;right:14px;z-index:2;background:var(--paper-pale);border:1px solid var(--filete);padding:4px 10px;border-radius:2px}
+.h-pasos{position:relative;z-index:1;pointer-events:none;padding:0 0 30vh}
+.h-paso{pointer-events:auto;width:min(420px,calc(100% - 32px));margin:0 0 70vh 40px;background:var(--paper-pale);border:1px solid var(--filete);border-top:3px solid var(--forest);padding:20px 22px;color:var(--ink85);opacity:.55;transition:opacity .35s}
+.h-paso.activo{opacity:1}
+.h-paso:first-child{margin-top:18vh}
+.h-paso h1{font-size:34px}
+.h-paso h2{font-size:21px;line-height:1.2;margin:4px 0 8px}
+.h-paso p{margin:0 0 10px}
+.h-ley{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink70)}
+.h-ley .sw{display:inline-block;width:18px;height:12px}
+.h-barra{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--ink70);margin:6px 0 10px}
+.h-barra input{width:100%;accent-color:var(--forest)}
+.h-boton{display:inline-block;font:inherit;font-size:14px;background:transparent;border:1px solid var(--forest);color:var(--forest);padding:8px 14px;border-radius:2px;cursor:pointer;text-decoration:none}
+.h-boton.primario{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.h-boton.primario:hover{background:var(--forest-deep);color:#fff}
+.h-acciones{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:14px 0}
+@media (prefers-reduced-motion: reduce){.h-paso{transition:none}}
+@media (max-width:700px){
+  .h-paso{margin:0 auto 75vh;width:calc(100% - 24px);padding:16px 16px}
+  .h-paso:first-child{margin-top:45vh}
+  .h-paso h1{font-size:27px}
+  .h-rotulo{top:auto;bottom:10px;right:10px}
+}

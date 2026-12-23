@@ -5,6 +5,8 @@ Santiago de Cali y Buenaventura. Un día después, el IGAC voló la ciudad a 10 
 Este repositorio toma esa imagen y responde una pregunta práctica: **¿a qué manzanas y a qué edificios mando
 primero a alguien a mirar?**
 
+**[Lee la historia](https://geoai-latam.github.io/triaje-cali/demo/historia.html)**: diez pasos sobre las ortofotos del IGAC, de los 140.292 techos al recuadro que una persona revisa, con lo que el método no ve.
+
 **[Abre el visor](https://geoai-latam.github.io/triaje-cali/demo/)**: la imagen de antes y la de después lado a lado, las celdas calientes y los recuadros
 que el modelo marcó, y un recorrido para verificar uno por uno los de prioridad alta y descargar lo que marcaste.
 
@@ -28,7 +30,7 @@ Medido contra la verdad de referencia (sellada antes de mirar, ver `data/SELLADO
 | AUC para destruidos, validación por bloques de 2 km | **0,809** | **0,685** con el modelo de Cali, sin etiquetas locales |
 | Destruidos en el 1 % de puntaje más alto | 7 de 20 | 11 de 164 (7 veces el azar) |
 | Recuadros de prioridad alta | 46 | 242 |
-| Acierto de la prioridad alta | ~50 % (7 de 15 revisados) | sin medir: **ayúdanos a medirlo con el visor** |
+| Acierto de la prioridad alta | ~50 % (7 de 15 en una revisión de control hecha por una IA; sin medir por personas) | sin medir: **ayúdanos a medirlo con el visor** |
 
 ## Lo que no promete
 

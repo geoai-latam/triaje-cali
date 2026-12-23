@@ -31,7 +31,7 @@ Los 14 notebooks están en `notebooks/` (copia; los originales viven en
 | Celdas calientes | 91 (5,7 km², 8/20 destruidos) | 11 con 5 colapsos (3 % edif., 17 % destruidos) |
 | Recuadros leídos por el LLM | 2.275 | 728 |
 | Prioridad alta a verificar | 46 | 242 |
-| Precisión de la prioridad alta | ~50 % (7 de 15 revisados a ojo) | sin medir |
+| Precisión de la prioridad alta | ~50 % (7 de 15 revisados a ojo por una IA, Claude) | sin medir |
 
 **Pendiente inmediato:** verificar a mano los 242 recuadros de prioridad alta
 de Buenaventura; el LLM solo no filtra (marca el 66 % de los recuadros sin

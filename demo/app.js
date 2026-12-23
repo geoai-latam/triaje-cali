@@ -184,4 +184,4 @@ async function ponerCiudad(c) {
   despues.fitBounds(encuadre(celdas), { padding: 40, duration: 0 });
 }
 document.querySelectorAll(".ciudades button").forEach((b) => b.addEventListener("click", () => ponerCiudad(b.dataset.ciudad)));
-ponerCiudad("cali");
+ponerCiudad(new URLSearchParams(location.search).get("ciudad") === "buenaventura" ? "buenaventura" : "cali");
