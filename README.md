@@ -30,7 +30,7 @@ Medido contra la verdad de referencia (sellada antes de mirar, ver `data/SELLADO
 | AUC para destruidos, validación por bloques de 2 km | **0,809** | **0,685** con el modelo de Cali, sin etiquetas locales |
 | Destruidos en el 1 % de puntaje más alto | 7 de 20 | 11 de 164 (7 veces el azar) |
 | Recuadros de prioridad alta | 46 | 242 |
-| Acierto de la prioridad alta | ~50 % (7 de 15 revisados) | sin medir: **ayúdanos a medirlo con el visor** |
+| Acierto de la prioridad alta | ~50 % (7 de 15 en una revisión de control hecha por una IA; sin medir por personas) | sin medir: **ayúdanos a medirlo con el visor** |
 
 ## Lo que no promete
 
